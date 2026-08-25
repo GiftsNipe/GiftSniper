@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GiftSniper</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Палитра из логотипа: чёрное с золотом. Золото — только для акцентов и данных,
+   фон намеренно тёмный: экран открывают ночью, когда ловят листинги. */
+:root{
+  --bg:#0a0a0b; --bg2:#111113; --card:#141416; --line:#2a2419;
+  --gold:#d9b45a; --gold-2:#f3dc9a; --gold-dim:#8a733a;
+  --text:#f2efe8; --muted:#9a938a; --ok:#4fa06a; --bad:#b4553f;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+/* Табличные цифры: цены и проценты здесь сравнивают глазами по колонке. */
+.num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* ---------- шапка ---------- */
+header{padding-top:calc(14px + var(--tg-content-safe-area-inset-top, 0px));
+  position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 70%,transparent);
+  padding:14px 0 10px;display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:50%;flex:0 0 38px;position:relative;
+  background:radial-gradient(circle at 30% 25%,#1b1b1e,#000);
+  border:1.5px solid var(--gold);box-shadow:0 0 14px rgba(217,180,90,.25)}
+.logo::after{content:"";position:absolute;inset:4px;border-radius:50%;
+  border:1px solid var(--gold-dim);opacity:.7}
+.logo span{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+h1{margin:0;font-size:17px;font-weight:650;letter-spacing:.2px}
+h1 b{background:linear-gradient(92deg,var(--gold),var(--gold-2));-webkit-background-clip:text;
+  background-clip:text;color:transparent}
+.sub{margin:1px 0 0;font-size:12px;color:var(--muted)}
+
+/* ---------- вкладки ---------- */
+nav{position:sticky;top:calc(62px + var(--tg-content-safe-area-inset-top, 0px));z-index:19;display:flex;gap:6px;padding:6px 0 12px;background:var(--bg)}
+nav button{flex:1;padding:9px 6px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);
+  border-radius:11px;font-size:13px;font-weight:600;transition:.15s}
+nav button.on{color:#1a1509;border-color:transparent;
+  background:linear-gradient(135deg,var(--gold),var(--gold-2));box-shadow:0 3px 14px rgba(217,180,90,.22)}
+
+/* ---------- карточки ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px;margin-bottom:10px;position:relative;overflow:hidden}
+.card.off{opacity:.55}
+.card.paused{border-color:#4a3a12}
+.card h3{margin:0 0 3px;font-size:15px;font-weight:640;display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:0 0 7px}
+.dot.no{background:#4a4a4a}
+.dot.pause{background:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:2px 0}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{text-align:right}
+.gold{color:var(--gold-2)}
+.tag{display:inline-block;padding:2px 8px;margin:3px 4px 0 0;border-radius:8px;font-size:12px;
+  background:rgba(217,180,90,.1);border:1px solid var(--line);color:var(--gold-2)}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px;
+  border:1px dashed var(--line);border-radius:var(--r);margin-bottom:10px}
+
+/* ---------- кнопки ---------- */
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--text);font-weight:600;font-size:14px}
+.btn.gold{border:none;color:#1a1509;background:linear-gradient(135deg,var(--gold),var(--gold-2))}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.danger{background:transparent;color:var(--bad);border-color:#3a2018}
+.btn:disabled{opacity:.45}
+.btn2{display:flex;gap:8px}
+.btn2 .btn{margin:0}
+.mini{padding:7px 12px;width:auto;font-size:13px;border-radius:10px}
+
+/* ---------- лист редактирования ---------- */
+.sheet{position:fixed;inset:0;z-index:40;display:none}
+.sheet.on{display:block}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(3px)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;
+  background:var(--bg2);border-top:1px solid var(--gold-dim);
+  border-radius:18px 18px 0 0;padding:8px 14px calc(20px + env(safe-area-inset-bottom));
+  animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.grip{width:38px;height:4px;border-radius:2px;background:#33302a;margin:6px auto 12px}
+.panel h2{margin:0 0 12px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+.panel h2 small{color:var(--muted);font-weight:400;font-size:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;
+  letter-spacing:.6px}
+input[type=text],input[type=number],select{width:100%;padding:11px 12px;border-radius:11px;
+  border:1px solid var(--line);background:#0e0e10;color:var(--text);font:inherit}
+input:focus,select:focus{outline:none;border-color:var(--gold-dim)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.err{font-size:13px;color:var(--bad);margin-top:10px;min-height:18px}
+
+/* выбор с галочками */
+.pick{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto;padding:2px}
+.pick button{padding:7px 11px;border-radius:10px;border:1px solid var(--line);
+  background:#0e0e10;color:var(--muted);font-size:13px}
+.pick button.on{color:#1a1509;border-color:transparent;
+  background:linear-gradient(135deg,var(--gold),var(--gold-2))}
+.pick .pct{opacity:.65;font-size:11px;margin-left:4px}
+.search{margin-bottom:8px}
+
+/* переключатели */
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;
+  border-bottom:1px solid var(--line)}
+.switch:last-child{border-bottom:none}
+.switch b{font-weight:600;font-size:14px;display:block}
+.switch small{color:var(--muted);font-size:12px}
+.tgl{width:48px;height:28px;border-radius:14px;border:1px solid var(--line);background:#0e0e10;
+  position:relative;flex:0 0 48px;transition:.18s}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#55504a;transition:.18s}
+.tgl.on{background:rgba(217,180,90,.18);border-color:var(--gold-dim)}
+.tgl.on::after{left:23px;background:linear-gradient(135deg,var(--gold),var(--gold-2))}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:10px;border-radius:11px;border:1px solid var(--line);background:#0e0e10;
+  color:var(--muted);font-size:13px;font-weight:600}
+.seg button.on{color:#1a1509;border-color:transparent;
+  background:linear-gradient(135deg,var(--gold),var(--gold-2))}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,var(--bg) 72%,transparent)}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;
+  background:#1c1a16;border:1px solid var(--gold-dim);color:var(--gold-2);border-radius:12px;
+  padding:11px 14px;font-size:13px;text-align:center;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.load{text-align:center;color:var(--muted);padding:40px 0;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span>🎁</span></div>
+  <div>
+    <h1>Gift<b>Sniper</b></h1>
+    <p class="sub" id="sub">загрузка…</p>
+  </div>
+</header>
+
+<nav>
+  <button id="tab-sniper" class="on">Снайпер</button>
+  <button id="tab-flip">Флип</button>
+  <button id="tab-set">Настройки</button>
+</nav>
+
+<main id="main"><div class="load">Соединяюсь с ботом…</div></main>
+
+<div class="bar" id="bar"></div>
+<div class="toast" id="toast"></div>
+
+<div class="sheet" id="sheet">
+  <div class="veil" id="veil"></div>
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+"use strict";
+const TG = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+/* ============================================================================
+   НАСТРОЙКА. Одно значение — адрес, по которому сайт достаёт данные у бота.
+
+   Оставь пустым, если бот сам подставляет адрес в ссылку (он это делает, когда
+   включён туннель: тогда меняющийся адрес не требует правки этого файла).
+   Впиши свой адрес, если бот доступен по постоянному адресу и хочется открывать
+   сайт по прямой ссылке, без параметров.
+   ============================================================================ */
+const API_FALLBACK = "";   // например: "https://gift.ngrok-free.app"
+
+/* Адрес из ссылки важнее вписанного: бот знает актуальный адрес туннеля, а этот
+   файл лежит на хостинге и о смене адреса не узнает. */
+const API = ((new URLSearchParams(location.search).get("api") || API_FALLBACK) || "")
+  .replace(/\/$/, "");
+
+const T = {
+  ru:{any:"любая",anyB:"любой",anyM:"любой",models:"Модели",backdrops:"Фоны",markets:"Маркеты",
+      number:"Номер",price:"Макс. цена",minPrice:"Мин. цена",disc:"Мин. скидка",mode:"Режим",
+      deals:"только выгодные",all:"все листинги",on:"включено",off:"выключено",
+      noLimit:"без порога",save:"Сохранить",del:"Удалить",cancel:"Отмена",add:"Добавить",
+      slots:"Слоты",saved:"Сохранено",watch:"Ждать номера",manual:"Ввести вручную",
+      search:"Поиск",paused:"приостановлено — не хватает слотов"},
+  en:{any:"any",anyB:"any",anyM:"any",models:"Models",backdrops:"Backdrops",markets:"Markets",
+      number:"Number",price:"Max price",minPrice:"Min price",disc:"Min discount",mode:"Mode",
+      deals:"deals only",all:"all listings",on:"on",off:"off",
+      noLimit:"no limit",save:"Save",del:"Delete",cancel:"Cancel",add:"Add",
+      slots:"Slots",saved:"Saved",watch:"Watch numbers",manual:"Type manually",
+      search:"Search",paused:"paused — not enough slots"}
+};
+function startTab(){
+  /* Вкладка из ссылки: t.me/бот?startapp=flip открывает сразу флип. Значение
+     приходит и в initDataUnsafe.start_param, и GET-параметром tgWebAppStartParam —
+     смотрим оба: при открытии кнопкой-меню GET-параметра нет. */
+  const raw = String((TG && TG.initDataUnsafe && TG.initDataUnsafe.start_param) ||
+    new URLSearchParams(location.search).get("tgWebAppStartParam") || "").toLowerCase();
+  return ["sniper", "flip", "set"].includes(raw) ? raw : "sniper";
+}
+
+let L = T.ru, S = null, TAB = startTab(), CATALOG = {}, COLLS = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
+  (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+function haptic(kind){ try{ TG && TG.HapticFeedback && TG.HapticFeedback.impactOccurred(kind || "light"); }catch(e){} }
+
+let toastTimer = null;
+function toast(text){
+  const el = $("toast"); el.textContent = text; el.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 1900);
+}
+
+/* ---------- связь с ботом ---------- */
+async function call(action, payload){
+  const res = await fetch(`${API}/api/${action}`, {
+    method:"POST",
+    /* ngrok-skip-browser-warning: на бесплатном тарифе ngrok иначе вернул бы
+       страницу-заставку вместо ответа API. Для других адресов заголовок безвреден —
+       его просто никто не читает. */
+    headers:{"Content-Type":"application/json", "ngrok-skip-browser-warning":"1"},
+    body: JSON.stringify({ initData: TG ? TG.initData : "", payload: payload || {} })
+  });
+  let data = null;
+  try { data = await res.json(); } catch(e){ data = null; }
+  if(!res.ok){
+    /* Текст ошибки показываем как есть: сервер отвечает по-человечески («свободных
+       слотов нет»), и заменять это общим «ошибка» значило бы скрыть причину. */
+    throw new Error((data && data.error) || `ошибка ${res.status}`);
+  }
+  if(data && data.state){ S = data.state; L = T[S.lang] || T.ru; }
+  return data;
+}
+
+async function boot(){
+  if(!API){
+    $("main").innerHTML = `<div class="empty">Не задан адрес бота.<br><br>
+      Открывай приложение кнопкой в боте — он подставит адрес сам.<br>
+      Либо впиши его в <b>API_FALLBACK</b> в начале index.html.</div>`;
+    $("sub").textContent = "нет адреса";
+    return;
+  }
+  try{
+    const data = await call("state", {});
+    S = data.uid ? data : data.state;
+    L = T[S.lang] || T.ru;
+    render();
+  }catch(e){
+    $("main").innerHTML = `<div class="empty">Не соединился с ботом.<br><br>
+      <span class="gold">${esc(e.message)}</span><br><br>
+      Проверь, что бот запущен и адрес в BotFather тот же, что в config.yaml.</div>`;
+    $("sub").textContent = "нет связи";
+  }
+}
+
+/* ---------- отрисовка ---------- */
+function render(){
+  if(!S) return;
+  const n = S.collections.length;
+  const fl = S.flip;
+  $("sub").textContent = fl.enabled
+    ? `${n} колл. · слоты ${fl.slots_used}/${fl.slots_total === null ? "∞" : fl.slots_total}`
+    : `${n} колл.`;
+  ["sniper","flip","set"].forEach((k) => $("tab-"+k).classList.toggle("on", TAB === k));
+  if(TAB === "sniper") renderSniper();
+  else if(TAB === "flip") renderFlip();
+  else renderSettings();
+}
+
+function filtersLine(models, backdrops){
+  const m = models.length ? models.join(", ") : L.any;
+  const b = backdrops.length ? backdrops.join(", ") : L.anyB;
+  return `${esc(m)} / ${esc(b)}`;
+}
+
+function numberLabel(value){
+  if(!value) return L.any;
+  if(String(value).startsWith("p:")) return String(value).slice(2).toUpperCase();
+  const p = String(value).split(":");
+  const digit = p[0] === "" ? L.any : p[0];
+  const row = p[2] === "1" ? " ×" + p[1] + " подряд" : " ×" + p[1];
+  return digit + row;
+}
+
+function renderSniper(){
+  const items = S.collections.map((c) => `
+    <div class="card ${c.enabled ? "" : "off"}" data-open="coll:${c.cid}">
+      <h3><i class="dot ${c.enabled ? "" : "no"}"></i>${esc(c.title || c.slug)}</h3>
+      <div class="row"><span>${L.models} / ${L.backdrops}</span>
+        <span>${filtersLine(c.models, c.backdrops)}</span></div>
+      <div class="row"><span>${L.number}</span><span class="num">${esc(numberLabel(c.number))}</span></div>
+      ${c.numbers.length ? `<div class="row"><span>${L.watch}</span>
+        <span class="num gold">${c.numbers.map((x) => "#" + x).join(", ")}</span></div>` : ""}
+    </div>`).join("");
+  $("main").innerHTML = items || `<div class="empty">Пока ни одной коллекции.<br>
+    Добавь ту, за улучшениями которой хочешь следить.</div>`;
+  $("bar").innerHTML = `<button class="btn gold" id="add-coll">+ ${L.add}</button>`;
+  $("add-coll").onclick = () => pickCollection((slug) => save("coll_add", { slug }));
+  bindOpen();
+}
+
+function renderFlip(){
+  const fl = S.flip;
+  if(!fl.enabled){
+    $("main").innerHTML = `<div class="empty">Модуль Flip Master выключен в конфиге бота.</div>`;
+    $("bar").innerHTML = ""; return;
+  }
+  if(!fl.has_access){
+    $("main").innerHTML = `<div class="empty">Нужен слот.<br><br>
+      Слот покупается в чате бота — там же, где оплата звёздами
+      (${fl.slot_stars} ⭐️ за слот). Один слот = одна коллекция, навсегда.</div>`;
+    $("bar").innerHTML = ""; return;
+  }
+  const items = fl.items.map((f) => `
+    <div class="card ${f.enabled ? "" : "off"} ${f.paused ? "paused" : ""}" data-open="flip:${f.id}">
+      <h3><i class="dot ${f.paused ? "pause" : (f.enabled ? "" : "no")}"></i>${esc(f.slug)}</h3>
+      ${f.paused ? `<div class="row"><span class="gold">⏸ ${L.paused}</span><span></span></div>` : ""}
+      <div class="row"><span>${L.models} / ${L.backdrops}</span>
+        <span>${filtersLine(f.models, f.backdrops)}</span></div>
+      <div class="row"><span>${L.markets}</span><span>${
+        f.markets.length ? f.markets.map(marketLabel).map(esc).join(", ") : L.anyM}</span></div>
+      <div class="row"><span>${L.price} / ${L.disc}</span><span class="num">${
+        f.max_price ? f.max_price + " TON" : L.noLimit} / ${
+        f.min_discount ? f.min_discount + "%" : "—"}</span></div>
+      <div class="row"><span>${L.mode}</span><span>${f.mode === "all" ? L.all : L.deals}</span></div>
+    </div>`).join("");
+  $("main").innerHTML = items || `<div class="empty">Слоты есть, отслеживаний пока нет.</div>`;
+  const free = fl.slots_total === null || fl.slots_used < fl.slots_total;
+  $("bar").innerHTML = free
+    ? `<button class="btn gold" id="add-flip">+ ${L.add}</button>`
+    : `<button class="btn" disabled>Слоты заняты — купить ещё можно в чате</button>`;
+  if(free) $("add-flip").onclick = () => pickCollection((slug) => save("flip_add", { slug }));
+  bindOpen();
+}
+
+function marketLabel(key){
+  const m = (S.markets || []).find((x) => x.key === key);
+  return m ? m.label : key;
+}
+
+function renderSettings(){
+  const st = S.settings;
+  $("main").innerHTML = `
+    <div class="card">
+      <div class="hint">Те же настройки есть и кнопками в чате — данные общие.
+        Приложение открывается кнопкой ⚙️ у поля ввода и кнопкой «Открыть приложение»
+        в профиле бота.</div>
+    </div>
+    <div class="card">
+      <div class="switch"><div><b>Очистка чата</b>
+        <small>Убирать прошлые экраны бота</small></div>
+        <button class="tgl ${st.cleanup ? "on" : ""}" id="s-cleanup"></button></div>
+      <div class="switch"><div><b>Премиум-эмодзи</b>
+        <small>Анимированные значки в сообщениях</small></div>
+        <button class="tgl ${st.premium_emoji ? "on" : ""}" id="s-emoji"></button></div>
+    </div>
+    <div class="card">
+      <label>Язык</label>
+      <div class="seg">
+        <button id="lang-ru" class="${S.lang === "ru" ? "on" : ""}">Русский</button>
+        <button id="lang-en" class="${S.lang === "en" ? "on" : ""}">English</button>
+      </div>
+      ${S.flip.enabled ? `
+      <label>Окно продаж для опорной цены, дней</label>
+      <input type="number" id="s-days" class="num" min="1" max="365" value="${st.sales_days}">
+      <label>Сколько продаж показывать в алерте</label>
+      <input type="number" id="s-show" class="num" min="0" max="10" value="${st.sales_show}">
+      <div class="btn2" style="margin-top:14px">
+        <button class="btn gold" id="s-save">${L.save}</button></div>` : ""}
+    </div>`;
+  $("bar").innerHTML = "";
+  $("s-cleanup").onclick = () => save("settings", { cleanup: !st.cleanup });
+  $("s-emoji").onclick = () => save("settings", { premium_emoji: !st.premium_emoji });
+  $("lang-ru").onclick = () => save("settings", { lang: "ru" });
+  $("lang-en").onclick = () => save("settings", { lang: "en" });
+  if(S.flip.enabled) $("s-save").onclick = () => save("settings", {
+    sales_days: Number($("s-days").value), sales_show: Number($("s-show").value) });
+}
+
+function bindOpen(){
+  document.querySelectorAll("[data-open]").forEach((el) => {
+    el.onclick = () => {
+      const [kind, id] = el.dataset.open.split(":");
+      haptic();
+      if(kind === "coll") editColl(Number(id)); else editFlip(Number(id));
+    };
+  });
+}
+
+async function save(action, payload){
+  try{
+    haptic();
+    await call(action, payload);
+    render();
+    toast(L.saved);
+  }catch(e){ toast(e.message); }
+}
+
+/* ---------- листы ---------- */
+function openSheet(html){
+  $("panel").innerHTML = `<div class="grip"></div>` + html;
+  $("sheet").classList.add("on");
+  if(TG && TG.BackButton){ TG.BackButton.show(); }
+}
+function closeSheet(){
+  $("sheet").classList.remove("on");
+  if(TG && TG.BackButton){ TG.BackButton.hide(); }
+}
+$("veil").onclick = closeSheet;
+
+/* Выбор коллекции: справочник как ПОДСКАЗКА, а не блокировка. Если коллекции нет
+   в списке (только что вышла), её всё равно можно вписать руками — иначе следить
+   за новой коллекцией было бы нельзя. */
+async function pickCollection(done){
+  openSheet(`<h2>Коллекция</h2>
+    <input type="text" class="search" id="cs" placeholder="${L.search} / ${L.manual}" autocomplete="off">
+    <div class="pick" id="clist"><div class="load">…</div></div>
+    <div class="err" id="cerr"></div>
+    <div class="btn2" style="margin-top:12px">
+      <button class="btn ghost" id="ccancel">${L.cancel}</button>
+      <button class="btn gold" id="cok">${L.add}</button></div>`);
+  let chosen = "";
+  const draw = (filter) => {
+    const box = $("clist");
+    if(COLLS === null){ box.innerHTML = `<div class="hint">Справочник недоступен — впиши слаг руками, например <b>FinePen</b>.</div>`; return; }
+    const f = (filter || "").toLowerCase();
+    const list = COLLS.filter((x) => !f || x.toLowerCase().includes(f)).slice(0, 60);
+    box.innerHTML = list.map((x) => `<button data-c="${esc(x)}" class="${x === chosen ? "on" : ""}">${esc(x)}</button>`).join("")
+      || `<div class="hint">Ничего не нашлось — впиши название руками.</div>`;
+    box.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
+      chosen = b.dataset.c; $("cs").value = chosen; draw(filter); haptic();
+    });
+  };
+  $("cs").oninput = () => { chosen = $("cs").value.trim(); draw($("cs").value.trim()); };
+  $("ccancel").onclick = closeSheet;
+  $("cok").onclick = async () => {
+    const slug = ($("cs").value || chosen).trim();
+    if(!slug){ $("cerr").textContent = "Выбери коллекцию или впиши её название"; return; }
+    closeSheet(); await done(slug);
+  };
+  try{
+    const data = await call("collections", {});
+    COLLS = data.items;
+  }catch(e){ COLLS = null; }
+  draw("");
+}
+
+/* Выбор с галочками — тот же принцип, что в чате: отметить можно несколько,
+   пусто = «любой». Поэтому переносить настройку между чатом и приложением не
+   приходится: это одно и то же значение. */
+function pickBox(id, items, selected, labels){
+  const chosen = new Set(selected || []);
+  /* labels — уже готовая разметка (имя экранировано при сборке, процент редкости
+     идёт тегом). Экранировать её здесь нельзя: в кнопке оказался бы виден сам тег. */
+  const html = `<div class="pick" id="${id}">` + (items || []).map((x, i) =>
+    `<button data-i="${i}" class="${chosen.has(x) ? "on" : ""}">${labels ? labels[i] : esc(x)}</button>`
+  ).join("") + `</div>`;
+  return {
+    html,
+    bind(){
+      const box = $(id); if(!box) return;
+      box.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
+        const v = items[Number(b.dataset.i)];
+        if(chosen.has(v)) chosen.delete(v); else chosen.add(v);
+        b.classList.toggle("on"); haptic();
+      });
+    },
+    value(){ return items.filter((x) => chosen.has(x)); }
+  };
+}
+
+function numberBlock(value){
+  const isPattern = String(value || "").startsWith("p:");
+  const parts = String(value || "").split(":");
+  const kind = !value ? "off" : (isPattern ? "pattern" : "repeat");
+  const digit = (!isPattern && parts[0]) ? parts[0] : "";
+  const count = (!isPattern && parts[1]) ? parts[1] : "2";
+  const inRow = (!isPattern && parts[2] === "1");
+  return `
+    <label>${L.number}</label>
+    <div class="seg">
+      <button data-nk="off" class="${kind === "off" ? "on" : ""}">—</button>
+      <button data-nk="repeat" class="${kind === "repeat" ? "on" : ""}">Повторы</button>
+      <button data-nk="pattern" class="${kind === "pattern" ? "on" : ""}">Шаблон</button>
+    </div>
+    <div id="nrep" style="display:${kind === "repeat" ? "block" : "none"}">
+      <label>Цифра и сколько раз</label>
+      <div class="btn2">
+        <select id="ndigit">${["", "0","1","2","3","4","5","6","7","8","9"].map((d) =>
+          `<option value="${d}" ${d === digit ? "selected" : ""}>${d === "" ? L.any : d}</option>`).join("")}</select>
+        <select id="ncount">${[1,2,3,4,5,6].map((n) =>
+          `<option value="${n}" ${String(n) === count ? "selected" : ""}>×${n}</option>`).join("")}</select>
+      </div>
+      <div class="switch" id="nrow-wrap"><div><b>Подряд</b>
+        <small>7777 да, 7177 нет</small></div>
+        <button class="tgl ${inRow ? "on" : ""}" id="nrow"></button></div>
+    </div>
+    <div id="npat" style="display:${kind === "pattern" ? "block" : "none"}">
+      <label>Свой шаблон</label>
+      <input type="text" id="npattern" placeholder="AAA, ABAB"
+             value="${isPattern ? esc(String(value).slice(2)) : ""}">
+      <div class="hint">Разные буквы — разные цифры. Длина шаблона = длине номера.</div>
+    </div>`;
+}
+
+function bindNumber(){
+  let kind = document.querySelector("[data-nk].on").dataset.nk;
+  let row = $("nrow") && $("nrow").classList.contains("on");
+  document.querySelectorAll("[data-nk]").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("[data-nk]").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on"); kind = b.dataset.nk;
+    $("nrep").style.display = kind === "repeat" ? "block" : "none";
+    $("npat").style.display = kind === "pattern" ? "block" : "none";
+    haptic();
+  });
+  if($("nrow")) $("nrow").onclick = () => { row = !row; $("nrow").classList.toggle("on"); };
+  return () => {
+    const out = { number_kind: kind };
+    if(kind === "repeat"){
+      out.digit = $("ndigit").value;
+      out.count = Number($("ncount").value);
+      out.in_row = row;
+    } else if(kind === "pattern"){
+      out.pattern = ($("npattern").value || "").trim().toUpperCase();
+    }
+    return out;
+  };
+}
+
+async function loadCatalog(slug){
+  if(CATALOG[slug]) return CATALOG[slug];
+  try{ CATALOG[slug] = await call("catalog", { slug }); }
+  catch(e){ CATALOG[slug] = { models:null, backdrops:null }; }
+  return CATALOG[slug];
+}
+
+async function editColl(cid){
+  const c = S.collections.find((x) => x.cid === cid);
+  if(!c) return;
+  const sub = (c.title && c.title !== c.slug) ? esc(c.slug) : "";
+  openSheet(`<h2>${esc(c.title || c.slug)} <small>${sub}</small></h2>
+    <div class="load">Загружаю справочник…</div>`);
+  const cat = await loadCatalog(c.slug);
+  const modelNames = (cat.models || []).map((m) => m.name);
+  const modelLabels = (cat.models || []).map((m) =>
+    esc(m.name) + (m.pct ? `<i class="pct">${esc(m.pct)}%</i>` : ""));
+  /* Уже выбранное, чего нет в справочнике, добавляем в список: иначе галочка
+     молча пропала бы, и человек решил бы, что фильтр слетел. */
+  c.models.forEach((m) => { if(!modelNames.includes(m)){ modelNames.push(m); modelLabels.push(esc(m)); } });
+  const bdNames = (cat.backdrops || []).slice();
+  c.backdrops.forEach((b) => { if(!bdNames.includes(b)) bdNames.push(b); });
+
+  const mp = pickBox("mp", modelNames, c.models, modelLabels);
+  const bp = pickBox("bp", bdNames, c.backdrops);
+  openSheet(`<h2>${esc(c.title || c.slug)} <small>${sub}</small></h2>
+    <label>${L.models} ${cat.models === null ? "· справочник недоступен" : ""}</label>
+    ${mp.html}
+    <input type="text" id="m-manual" placeholder="${L.manual}: Great Dragon, Ayanami">
+    <label>${L.backdrops} ${cat.backdrops === null ? "· справочник недоступен" : ""}</label>
+    ${bp.html}
+    <input type="text" id="b-manual" placeholder="${L.manual}: Black, Onyx Black">
+    ${numberBlock(c.number)}
+    <label>${L.watch}</label>
+    <input type="text" id="watch" class="num" placeholder="7777, 1234"
+           value="${c.numbers.join(", ")}">
+    <div class="hint">Конкретный номер приходит при любых модели и фоне: тут ты ждёшь
+      именно этот подарок. После срабатывания номер снимается сам.</div>
+    <div class="switch" style="margin-top:14px"><div><b>Отслеживание</b>
+      <small>${c.enabled ? L.on : L.off}</small></div>
+      <button class="tgl ${c.enabled ? "on" : ""}" id="c-en"></button></div>
+    <div class="err" id="err"></div>
+    <div class="btn2" style="margin-top:10px">
+      <button class="btn ghost" id="cancel">${L.cancel}</button>
+      <button class="btn gold" id="ok">${L.save}</button></div>
+    <button class="btn danger" style="margin-top:8px" id="del">${L.del}</button>`);
+  mp.bind(); bp.bind();
+  const numberOf = bindNumber();
+  $("c-en").onclick = () => { $("c-en").classList.toggle("on"); haptic(); };
+  $("cancel").onclick = closeSheet;
+  $("del").onclick = async () => {
+    if(TG && TG.showConfirm){
+      TG.showConfirm(`Удалить ${c.title || c.slug}?`, async (yes) => {
+        if(yes){ closeSheet(); await save("coll_del", { cid }); }
+      });
+    } else { closeSheet(); await save("coll_del", { cid }); }
+  };
+  $("ok").onclick = async () => {
+    const extra = (id) => ($(id).value || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const numbers = ($("watch").value || "").split(",").map((x) => x.trim().replace("#",""))
+      .filter(Boolean).map(Number).filter((x) => x > 0);
+    const payload = Object.assign({
+      cid,
+      models: mp.value().concat(extra("m-manual")),
+      backdrops: bp.value().concat(extra("b-manual")),
+      numbers
+    }, numberOf());
+    try{
+      await call("coll_filters", payload);
+      if($("c-en").classList.contains("on") !== c.enabled) await call("coll_toggle", { cid });
+      closeSheet(); render(); toast(L.saved);
+    }catch(e){ $("err").textContent = e.message; }
+  };
+}
+
+async function editFlip(fid){
+  const f = S.flip.items.find((x) => x.id === fid);
+  if(!f) return;
+  openSheet(`<h2>${esc(f.slug)}</h2><div class="load">Загружаю справочник…</div>`);
+  const cat = await loadCatalog(f.slug);
+  const modelNames = (cat.models || []).map((m) => m.name);
+  const modelLabels = (cat.models || []).map((m) =>
+    esc(m.name) + (m.pct ? `<i class="pct">${esc(m.pct)}%</i>` : ""));
+  f.models.forEach((m) => { if(!modelNames.includes(m)){ modelNames.push(m); modelLabels.push(esc(m)); } });
+  const bdNames = (cat.backdrops || []).slice();
+  f.backdrops.forEach((b) => { if(!bdNames.includes(b)) bdNames.push(b); });
+  const mk = (S.markets || []).map((x) => x.key);
+  const mkLabels = (S.markets || []).map((x) => esc(x.label));
+
+  const mp = pickBox("mp", modelNames, f.models, modelLabels);
+  const bp = pickBox("bp", bdNames, f.backdrops);
+  const kp = pickBox("kp", mk, f.markets, mkLabels);
+  openSheet(`<h2>${esc(f.slug)} <small>${f.paused ? L.paused : ""}</small></h2>
+    <label>${L.models}</label>${mp.html}
+    <input type="text" id="m-manual" placeholder="${L.manual}: Great Dragon">
+    <label>${L.backdrops}</label>${bp.html}
+    <input type="text" id="b-manual" placeholder="${L.manual}: Black">
+    <label>${L.markets}</label>${kp.html}
+    <div class="hint">Пусто = любой маркет. Отмечай те площадки, где готов покупать.</div>
+    <label>${L.mode}</label>
+    <div class="seg">
+      <button data-mode="deals" class="${f.mode !== "all" ? "on" : ""}">${L.deals}</button>
+      <button data-mode="all" class="${f.mode === "all" ? "on" : ""}">${L.all}</button>
+    </div>
+    <label>${L.price}, TON</label>
+    <input type="number" id="mx" class="num" step="0.1" min="0" value="${f.max_price ?? ""}">
+    <label>${L.minPrice}, TON</label>
+    <input type="number" id="mn" class="num" step="0.1" min="0" value="${f.min_price ?? ""}">
+    <label>${L.disc}, %</label>
+    <input type="number" id="dc" class="num" min="0" max="99" value="${f.min_discount || ""}">
+    <div class="hint">В режиме «только выгодные» нужен хотя бы один порог — цена или
+      скидка. Без них алертить не по чему.</div>
+    ${numberBlock(f.number)}
+    <div class="switch" style="margin-top:14px"><div><b>Отслеживание</b>
+      <small>${f.enabled ? L.on : L.off}</small></div>
+      <button class="tgl ${f.enabled ? "on" : ""}" id="f-en"></button></div>
+    <div class="err" id="err"></div>
+    <div class="btn2" style="margin-top:10px">
+      <button class="btn ghost" id="cancel">${L.cancel}</button>
+      <button class="btn gold" id="ok">${L.save}</button></div>
+    <button class="btn danger" style="margin-top:8px" id="del">${L.del}</button>`);
+  mp.bind(); bp.bind(); kp.bind();
+  const numberOf = bindNumber();
+  let mode = f.mode === "all" ? "all" : "deals";
+  document.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("[data-mode]").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on"); mode = b.dataset.mode; haptic();
+  });
+  $("f-en").onclick = () => { $("f-en").classList.toggle("on"); haptic(); };
+  $("cancel").onclick = closeSheet;
+  $("del").onclick = async () => {
+    if(TG && TG.showConfirm){
+      TG.showConfirm(`Удалить отслеживание ${f.slug}?`, async (yes) => {
+        if(yes){ closeSheet(); await save("flip_del", { id: fid }); }
+      });
+    } else { closeSheet(); await save("flip_del", { id: fid }); }
+  };
+  $("ok").onclick = async () => {
+    const extra = (id) => ($(id).value || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const val = (id) => $(id).value === "" ? null : Number($(id).value);
+    const payload = Object.assign({
+      id: fid, mode,
+      models: mp.value().concat(extra("m-manual")),
+      backdrops: bp.value().concat(extra("b-manual")),
+      markets: kp.value(),
+      max_price: val("mx"), min_price: val("mn"),
+      min_discount: val("dc") || 0,
+      enabled: $("f-en").classList.contains("on")
+    }, numberOf());
+    try{
+      await call("flip_update", payload);
+      closeSheet(); render(); toast(L.saved);
+    }catch(e){ $("err").textContent = e.message; }
+  };
+}
+
+/* ---------- запуск ---------- */
+$("tab-sniper").onclick = () => { TAB = "sniper"; haptic(); render(); };
+$("tab-flip").onclick = () => { TAB = "flip"; haptic(); render(); };
+$("tab-set").onclick = () => { TAB = "set"; haptic(); render(); };
+
+if(TG){
+  TG.ready(); TG.expand();
+  try{ TG.setHeaderColor("#0a0a0b"); TG.setBackgroundColor("#0a0a0b"); }catch(e){}
+  if(TG.BackButton) TG.BackButton.onClick(closeSheet);
+}
+boot();
+</script>
+</body>
+</html>
