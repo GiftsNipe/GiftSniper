@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, minimum-scale=1, user-scalable=no">
 <title>GiftSniper</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- Проигрыватель анимаций моделей. Модели приходят от Telegram в формате .tgs —
+<!-- Проигрыватель анимаций моделей. Модели приходят от Telegram в формате .tgs -
      это сжатый Lottie, картинкой его не показать. Скрипт необязательный: если он
      не загрузится, приложение нарисует значок из названия и продолжит работать. -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js"></script>
 <style>
-/* GiftSniper — только мобильная вёрстка. Иконки свои, эмодзи не используются. */
+/* GiftSniper - только мобильная вёрстка. Иконки свои, эмодзи не используются. */
 :root{
   --bg:#07070a; --bg-soft:#0e0e13; --card:#131319; --card-2:#191922;
   --line:#2b2415; --line-2:#3a3120;
@@ -23,7 +23,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
   font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
   overscroll-behavior-y:none;
   /* Щипок и двойное касание не должны менять масштаб: приложение свёрстано под
-     ширину экрана, и «уехавшая» страница выглядит как поломка. Одного meta мало —
+     ширину экрана, и «уехавшая» страница выглядит как поломка. Одного meta мало -
      iOS его игнорирует, поэтому ещё touch-action и обработчики ниже. */
   touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
@@ -43,9 +43,9 @@ button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}
 @keyframes float2{50%{transform:translate(-30px,-50px) scale(1.1)}}
 
 /* ---------- загрузка ----------
-   Заставок пять, показывается выбранная владельцем; если выбрано несколько —
+   Заставок пять, показывается выбранная владельцем; если выбрано несколько -
    случайная при каждом заходе. Разметка каждой рисуется на лету, поэтому в DOM
-   всегда живёт ровно одна: пять анимаций сразу — это лишняя работа телефона на
+   всегда живёт ровно одна: пять анимаций сразу - это лишняя работа телефона на
    самом чувствительном экране. */
 #boot{position:fixed;inset:0;z-index:100;background:#07070a;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
@@ -128,6 +128,65 @@ button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}
 @keyframes up5{0%{opacity:0;transform:translateY(20px)}35%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
 .v5 .arc{transform-origin:center;animation:spin 8s linear infinite}
 
+
+/* ---------- 6. Ловушка снайпера: сетка, скан, захват ---------- */
+.v6 .scan-line{animation:v6scan 3.4s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes v6scan{0%{transform:translateY(-72px);opacity:0}12%{opacity:1}
+  46%{transform:translateY(72px);opacity:1}58%,100%{opacity:0}}
+.v6 .lock{transform-origin:center;animation:v6lock 3.4s cubic-bezier(.3,1.4,.5,1) infinite}
+@keyframes v6lock{0%,52%{transform:scale(1.9);opacity:0}64%{transform:scale(1);opacity:1}
+  88%{transform:scale(1);opacity:1}96%,100%{transform:scale(.8);opacity:0}}
+.v6 .grid line{stroke:#2b2415;stroke-width:.7}
+.v6 .tick{animation:v6tick 3.4s steps(1) infinite}
+@keyframes v6tick{0%,60%{opacity:0}66%{opacity:1}92%,100%{opacity:0}}
+.v6 .gift-core{animation:v6core 3.4s ease-in-out infinite}
+@keyframes v6core{0%,55%{opacity:.35}68%{opacity:1}100%{opacity:.35}}
+
+/* ---------- 7. Монеты: падают в стопку ---------- */
+.v7 .coin{transform-origin:center;animation:v7fall 2.8s cubic-bezier(.4,0,.3,1) infinite}
+.v7 .coin:nth-of-type(2){animation-delay:.35s}
+.v7 .coin:nth-of-type(3){animation-delay:.7s}
+@keyframes v7fall{0%{transform:translateY(-96px) scaleY(.55);opacity:0}
+  18%{opacity:1}42%{transform:translateY(0) scaleY(1)}
+  50%{transform:translateY(-7px) scaleY(1.06)}58%{transform:translateY(0) scaleY(1)}
+  92%,100%{transform:translateY(0);opacity:1}}
+.v7 .shine{animation:v7shine 2.8s ease-in-out infinite}
+@keyframes v7shine{0%,45%{opacity:0}60%{opacity:.9}100%{opacity:0}}
+.v7 .ring{transform-origin:center;animation:spin 11s linear infinite}
+
+/* ---------- 8. Волчок-алмаз: вращение с бликом ---------- */
+.v8 .spinner{transform-origin:100px 108px;animation:v8spin 2.2s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes v8spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.05)}
+  100%{transform:rotate(360deg) scale(1)}}
+.v8 .glint{animation:v8glint 2.2s ease-in-out infinite}
+@keyframes v8glint{0%,100%{opacity:.15}30%{opacity:1}60%{opacity:.3}}
+.v8 .shadow{animation:v8sh 2.2s ease-in-out infinite}
+@keyframes v8sh{0%,100%{transform:scaleX(1);opacity:.5}50%{transform:scaleX(1.25);opacity:.25}}
+.v8 .arcs{transform-origin:center;animation:spin 7s linear infinite reverse}
+
+/* ---------- 9. Пульс уведомления: сигнал от колокола ---------- */
+.v9 .bell{transform-origin:100px 74px;animation:v9ring 2.6s ease-in-out infinite}
+@keyframes v9ring{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(13deg)}
+  74%{transform:rotate(-11deg)}82%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
+.v9 .wave{transform-origin:100px 100px;animation:v9wave 2.6s ease-out infinite;opacity:0}
+.v9 .wave:nth-of-type(2){animation-delay:.35s}
+.v9 .wave:nth-of-type(3){animation-delay:.7s}
+@keyframes v9wave{0%{transform:scale(.5);opacity:.85}100%{transform:scale(1.55);opacity:0}}
+.v9 .dot{animation:v9dot 2.6s ease-in-out infinite}
+@keyframes v9dot{0%,58%{transform:scale(0);opacity:0}70%{transform:scale(1.25);opacity:1}
+  86%{transform:scale(1)}100%{transform:scale(1);opacity:1}}
+
+/* ---------- 10. Лента подарков: карточки едут и вспыхивает выгодная ---------- */
+.v10 .belt{animation:v10move 4s linear infinite}
+@keyframes v10move{0%{transform:translateX(46px)}100%{transform:translateX(-46px)}}
+.v10 .hit{transform-origin:center;animation:v10hit 4s ease-in-out infinite}
+@keyframes v10hit{0%,38%{opacity:0;transform:scale(.6)}48%{opacity:1;transform:scale(1.15)}
+  62%{opacity:1;transform:scale(1)}78%,100%{opacity:0;transform:scale(.9)}}
+.v10 .tag{animation:v10tag 4s ease-in-out infinite}
+@keyframes v10tag{0%,40%{opacity:0;transform:translateY(6px)}52%{opacity:1;transform:translateY(0)}
+  76%{opacity:1}88%,100%{opacity:0}}
+.v10 .rail{opacity:.5}
+
 /* выбор заставки в админке */
 .boot-pick{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .boot-opt{border:1px solid var(--line);border-radius:16px;padding:10px;background:#0b0b0f;
@@ -149,7 +208,9 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:11px
   border:1.5px solid var(--gold-3);background:linear-gradient(140deg,#221d12,#0d0c0a);
   display:grid;place-items:center;color:var(--gold);transition:.2s}
 .ava:active{transform:scale(.93)}
-.ava img{width:100%;height:100%;object-fit:cover}
+/* Фото профиля приходит любых пропорций. cover обрезает по краям, center держит
+   лицо в середине: у прошлой версии верх кадра срезался. */
+.ava img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .who{flex:1;min-width:0;text-align:left}
 .who b{display:block;font-size:14.5px;font-weight:640}
 .who span{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
@@ -315,6 +376,27 @@ input:focus,select:focus{outline:none;border-color:var(--gold-3);box-shadow:0 0 
 .search .ph i{display:inline-block;width:1px;height:15px;background:var(--gold);margin-left:2px;
   vertical-align:-2px;animation:caret .9s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
+
+/* Выдвижной блок выбора. Раньше сетка моделей висела в панели целиком: у
+   коллекции их бывает по полсотни, и всё остальное — фоны, монохромы, номер —
+   уезжало далеко вниз. Теперь строка со сводкой, по нажатию раскрывается. */
+.drawer{border:1px solid var(--line);border-radius:14px;background:#0b0b0f;overflow:hidden;
+  margin-top:8px}
+.drawer-head{display:flex;align-items:center;gap:11px;padding:13px 14px;width:100%;
+  text-align:left;transition:.15s}
+.drawer-head:active{background:rgba(217,180,90,.06)}
+.drawer-head .t{flex:1;min-width:0}
+.drawer-head b{display:block;font-size:14.5px;font-weight:620}
+.drawer-head span{display:block;font-size:12.3px;color:var(--muted);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.drawer-head .arr{width:20px;height:20px;color:var(--muted);transition:transform .25s}
+.drawer.on .drawer-head .arr{transform:rotate(180deg);color:var(--gold)}
+.drawer-body{max-height:0;overflow:hidden;transition:max-height .3s cubic-bezier(.3,.9,.4,1)}
+.drawer.on .drawer-body{max-height:420px}
+.drawer-body .in{padding:0 12px 13px}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
+  padding:0 6px;border-radius:8px;font-size:12px;font-weight:640;color:#1a1408;
+  background:linear-gradient(135deg,var(--gold),var(--gold-2))}
 
 /* выбор с картинками */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;
@@ -504,6 +586,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
     <path d="M10.9 17.2v6.6l3.5-4.4"
           stroke-linejoin="round" opacity=".8"/>
   </symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
   <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h16"/></symbol>
   <symbol id="i-life" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="m6 6 3.6 3.6M18 6l-3.6 3.6M6 18l3.6-3.6M18 18l-3.6-3.6"/></symbol>
@@ -664,9 +747,11 @@ const DEFS = `<defs>
 
 const BOOTS = {};
 const BOOT_NAMES = {1:"Коробка с подарком",2:"Прицел снайпера",
-  3:"Алмаз на орбите",4:"Чертёж логотипа",5:"Золотая волна"};
+  3:"Алмаз на орбите",4:"Чертёж логотипа",5:"Золотая волна",
+  6:"Захват цели",7:"Стопка монет",8:"Вращение алмаза",
+  9:"Сигнал уведомления",10:"Лента листингов"};
 
-/* 1 — коробка открывается, карточка NFT выезжает */
+/* 1 - коробка открывается, карточка NFT выезжает */
 BOOTS[1] = `<svg class="v1" viewBox="0 0 200 200" width="190" height="190">${DEFS}
   <circle class="ring-out" cx="100" cy="100" r="92" fill="none" stroke="url(#gg)" stroke-width="2.4" stroke-dasharray="150 40"/>
   <circle class="ring-in" cx="100" cy="100" r="83" fill="none" stroke="#8a6a20" stroke-width="1" opacity=".65" stroke-dasharray="10 14"/>
@@ -686,7 +771,7 @@ BOOTS[1] = `<svg class="v1" viewBox="0 0 200 200" width="190" height="190">${DEF
   <path class="spark" d="M42 74l2.4 6.4L51 83l-6.6 2.6L42 92l-2.4-6.4L33 83l6.6-2.6z" fill="url(#gg)"/>
   <path class="spark" d="M166 118l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="url(#gg)"/></svg>`;
 
-/* 2 — прицел сводится на подарке и «выстрел» */
+/* 2 - прицел сводится на подарке и «выстрел» */
 BOOTS[2] = `<svg class="v2" viewBox="0 0 200 200" width="190" height="190">${DEFS}
   <g class="gift">
     <path d="M74 96h52v40a5 5 0 0 1-5 5H79a5 5 0 0 1-5-5z" fill="url(#gb)" stroke="url(#gg)" stroke-width="2"/>
@@ -705,7 +790,7 @@ BOOTS[2] = `<svg class="v2" viewBox="0 0 200 200" width="190" height="190">${DEF
     <circle cx="100" cy="110" r="3.4"/>
     <path d="M148 62l2.6 6.4 6.4 2.6-6.4 2.6L148 80l-2.6-6.4-6.4-2.6 6.4-2.6z"/></g></svg>`;
 
-/* 3 — алмаз вращается, вокруг орбиты и искры */
+/* 3 - алмаз вращается, вокруг орбиты и искры */
 BOOTS[3] = `<svg class="v3" viewBox="0 0 200 200" width="190" height="190">${DEFS}
   <g class="halo"><circle cx="100" cy="100" r="66" fill="url(#gr)"/></g>
   <g class="orbit"><ellipse cx="100" cy="100" rx="84" ry="34" fill="none" stroke="url(#gg)" stroke-width="1.4" opacity=".5"/>
@@ -721,7 +806,7 @@ BOOTS[3] = `<svg class="v3" viewBox="0 0 200 200" width="190" height="190">${DEF
   <path class="dust" d="M100 152l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="url(#gg)"/>
   <path class="dust" d="M124 150l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="url(#gg)"/></svg>`;
 
-/* 4 — логотип чертится линиями, затем заливается золотом */
+/* 4 - логотип чертится линиями, затем заливается золотом */
 BOOTS[4] = `<svg class="v4" viewBox="0 0 200 200" width="190" height="190">${DEFS}
   <g class="grid">${[...Array(9)].map((_,i)=>`<line x1="20" y1="${20+i*20}" x2="180" y2="${20+i*20}"/>
     <line x1="${20+i*20}" y1="20" x2="${20+i*20}" y2="180"/>`).join("")}</g>
@@ -734,7 +819,7 @@ BOOTS[4] = `<svg class="v4" viewBox="0 0 200 200" width="190" height="190">${DEF
   <g class="scan"><rect x="12" y="98" width="176" height="2" fill="url(#gg)" opacity=".8"/>
     <rect x="12" y="94" width="176" height="10" fill="url(#gr)" opacity=".35"/></g></svg>`;
 
-/* 5 — золотая волна расходится от подарка */
+/* 5 - золотая волна расходится от подарка */
 BOOTS[5] = `<svg class="v5" viewBox="0 0 200 200" width="190" height="190">${DEFS}
   <circle class="w" cx="100" cy="100" r="60" fill="none" stroke="url(#gg)" stroke-width="2.2"/>
   <circle class="w" cx="100" cy="100" r="60" fill="none" stroke="url(#gg)" stroke-width="1.8"/>
@@ -754,9 +839,80 @@ BOOTS[5] = `<svg class="v5" viewBox="0 0 200 200" width="190" height="190">${DEF
   <path class="up" d="M124 146l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="url(#gg)"/></svg>`;
 
 
-/* Какие заставки разрешены — знает бот, но экран нужен ДО ответа сервера.
+/* Какие заставки разрешены - знает бот, но экран нужен ДО ответа сервера.
    Поэтому запоминаем набор с прошлого захода: первый раз показывается первая
-   заставка, дальше — из выбранных владельцем. */
+   заставка, дальше - из выбранных владельцем. */
+BOOTS[6] = `<svg class="v6" viewBox="0 0 200 200" width="190" height="190">${DEFS}
+  <g class="grid"><line x1="24" y1="28" x2="176" y2="28"/><line x1="24" y1="28" x2="24" y2="172"/><line x1="24" y1="46" x2="176" y2="46"/><line x1="42" y1="28" x2="42" y2="172"/><line x1="24" y1="64" x2="176" y2="64"/><line x1="60" y1="28" x2="60" y2="172"/><line x1="24" y1="82" x2="176" y2="82"/><line x1="78" y1="28" x2="78" y2="172"/><line x1="24" y1="100" x2="176" y2="100"/><line x1="96" y1="28" x2="96" y2="172"/><line x1="24" y1="118" x2="176" y2="118"/><line x1="114" y1="28" x2="114" y2="172"/><line x1="24" y1="136" x2="176" y2="136"/><line x1="132" y1="28" x2="132" y2="172"/><line x1="24" y1="154" x2="176" y2="154"/><line x1="150" y1="28" x2="150" y2="172"/><line x1="24" y1="172" x2="176" y2="172"/><line x1="168" y1="28" x2="168" y2="172"/></g>
+  <circle cx="100" cy="100" r="86" fill="none" stroke="url(#gg)" stroke-width="1.4" opacity=".45"/>
+  <g class="gift-core">
+    <path d="M80 96h40v34a4 4 0 0 1-4 4H84a4 4 0 0 1-4-4z" fill="url(#gb)" stroke="url(#gg)" stroke-width="2"/>
+    <rect x="76" y="85" width="48" height="14" rx="4" fill="url(#gb)" stroke="url(#gg)" stroke-width="2"/>
+    <rect x="95" y="85" width="10" height="49" fill="url(#gg)" opacity=".9"/>
+    <path d="M100 85c-7-2-14-7-14-12 0-4 6-5 9-1 2 3 3 7 5 13z" fill="url(#gg)"/>
+    <path d="M100 85c7-2 14-7 14-12 0-4-6-5-9-1-2 3-3 7-5 13z" fill="url(#gg)" opacity=".85"/>
+  </g>
+  <g class="scan-line"><rect x="18" y="98" width="164" height="2.5" fill="url(#gg)"/>
+    <rect x="18" y="92" width="164" height="14" fill="url(#gr)" opacity=".4"/></g>
+  <g class="lock" fill="none" stroke="url(#gg)" stroke-width="2.6" stroke-linecap="round">
+    <path d="M52 62V48h14M148 62V48h-14M52 138v14h14M148 138v14h-14"/></g>
+  <g class="tick" fill="url(#gg)">
+    <path d="M156 44l2.6 6.6 6.6 2.6-6.6 2.6L156 62l-2.6-6.6L146.8 53l6.6-2.6z"/>
+    <circle cx="100" cy="100" r="3.2"/></g></svg>`;
+BOOTS[7] = `<svg class="v7" viewBox="0 0 200 200" width="190" height="190">${DEFS}
+  <g class="ring"><circle cx="100" cy="100" r="88" fill="none" stroke="url(#gg)"
+    stroke-width="1.6" stroke-dasharray="4 12" opacity=".6"/></g>
+  <ellipse class="shadow" cx="100" cy="156" rx="46" ry="7" fill="#000" opacity=".55"/>
+  <g class="coin"><ellipse cx="100" cy="140" rx="44" ry="13" fill="url(#gb)" stroke="url(#gg)" stroke-width="2"/>
+    <ellipse cx="100" cy="137" rx="44" ry="13" fill="url(#gg)" opacity=".9"/>
+    <ellipse cx="100" cy="137" rx="30" ry="8" fill="none" stroke="#0b0b0e" stroke-width="1.2" opacity=".5"/></g>
+  <g class="coin"><ellipse cx="100" cy="118" rx="44" ry="13" fill="url(#gb)" stroke="url(#gg)" stroke-width="2"/>
+    <ellipse cx="100" cy="115" rx="44" ry="13" fill="url(#gg)" opacity=".82"/>
+    <ellipse cx="100" cy="115" rx="30" ry="8" fill="none" stroke="#0b0b0e" stroke-width="1.2" opacity=".5"/></g>
+  <g class="coin"><ellipse cx="100" cy="96" rx="44" ry="13" fill="url(#gb)" stroke="url(#gg)" stroke-width="2"/>
+    <ellipse cx="100" cy="93" rx="44" ry="13" fill="url(#gg)" opacity=".95"/>
+    <path d="M86 93h28M100 86v14" stroke="#0b0b0e" stroke-width="2" opacity=".55"/></g>
+  <g class="shine"><path d="M62 84l76-26" stroke="#fff" stroke-width="7" opacity=".35"
+    stroke-linecap="round"/></g></svg>`;
+BOOTS[8] = `<svg class="v8" viewBox="0 0 200 200" width="190" height="190">${DEFS}
+  <g class="arcs" fill="none" stroke="url(#gg)">
+    <circle cx="100" cy="100" r="84" stroke-width="2" stroke-dasharray="70 260" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="72" stroke-width="1.2" stroke-dasharray="30 200" opacity=".6"/></g>
+  <ellipse class="shadow" cx="100" cy="164" rx="34" ry="6" fill="#000" opacity=".5"/>
+  <g class="spinner">
+    <path d="M100 40l30 30-30 68-30-68z" fill="url(#gb)" stroke="url(#gg)" stroke-width="2.4"
+      stroke-linejoin="round"/>
+    <path d="M70 70h60M100 40l-14 30M100 40l14 30M86 70l14 68M114 70l-14 68"
+      stroke="url(#gg)" stroke-width="1.4" opacity=".75" fill="none"/>
+    <path d="M86 70h28l-14 68z" fill="url(#gg)" opacity=".3"/>
+    <path class="glint" d="M92 52l6 12-6 4-6-10z" fill="#fff" opacity=".8"/></g>
+  <path class="spark" d="M158 66l2.6 6.6 6.6 2.6-6.6 2.6L158 84l-2.6-6.6-6.6-2.6 6.6-2.6z" fill="url(#gg)"/>
+  <path class="spark" d="M42 116l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="url(#gg)"/></svg>`;
+BOOTS[9] = `<svg class="v9" viewBox="0 0 200 200" width="190" height="190">${DEFS}
+  <circle class="wave" cx="100" cy="100" r="58" fill="none" stroke="url(#gg)" stroke-width="2.4"/>
+  <circle class="wave" cx="100" cy="100" r="58" fill="none" stroke="url(#gg)" stroke-width="1.8"/>
+  <circle class="wave" cx="100" cy="100" r="58" fill="none" stroke="url(#gg)" stroke-width="1.4"/>
+  <circle cx="100" cy="100" r="52" fill="url(#gb)" stroke="url(#gg)" stroke-width="2"/>
+  <g class="bell">
+    <path d="M120 108V92a20 20 0 1 0-40 0v16l-6 9h52z" fill="none" stroke="url(#gg)"
+      stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M92 121a8 8 0 0 0 16 0" fill="none" stroke="url(#gg)" stroke-width="2.6"
+      stroke-linecap="round"/>
+    <path d="M100 72v-6" stroke="url(#gg)" stroke-width="2.6" stroke-linecap="round"/></g>
+  <g class="dot"><circle cx="128" cy="76" r="9" fill="url(#gg)"/>
+    <circle cx="128" cy="76" r="9" fill="none" stroke="#0b0b0e" stroke-width="2"/></g></svg>`;
+BOOTS[10] = `<svg class="v10" viewBox="0 0 200 200" width="190" height="190">${DEFS}
+  <rect class="rail" x="18" y="126" width="164" height="3" rx="1.5" fill="url(#gg)"/>
+  <g class="belt"><g transform="translate(-58 0)"><rect x="70" y="86" width="34" height="36" rx="7" fill="url(#gb)" stroke="url(#gg)" stroke-width="1.8"/><rect x="83" y="86" width="8" height="36" fill="url(#gg)" opacity=".8"/><rect x="66" y="80" width="42" height="11" rx="3.5" fill="url(#gb)" stroke="url(#gg)" stroke-width="1.6"/></g><g transform="translate(0 0)"><rect x="70" y="86" width="34" height="36" rx="7" fill="url(#gb)" stroke="url(#gg)" stroke-width="1.8"/><rect x="83" y="86" width="8" height="36" fill="url(#gg)" opacity=".8"/><rect x="66" y="80" width="42" height="11" rx="3.5" fill="url(#gb)" stroke="url(#gg)" stroke-width="1.6"/></g><g transform="translate(58 0)"><rect x="70" y="86" width="34" height="36" rx="7" fill="url(#gb)" stroke="url(#gg)" stroke-width="1.8"/><rect x="83" y="86" width="8" height="36" fill="url(#gg)" opacity=".8"/><rect x="66" y="80" width="42" height="11" rx="3.5" fill="url(#gb)" stroke="url(#gg)" stroke-width="1.6"/></g></g>
+  <g class="hit"><circle cx="100" cy="104" r="44" fill="url(#gr)" opacity=".55"/>
+    <circle cx="100" cy="104" r="40" fill="none" stroke="url(#gg)" stroke-width="2.4"
+      stroke-dasharray="26 14" stroke-linecap="round"/></g>
+  <g class="tag"><rect x="66" y="140" width="68" height="24" rx="8" fill="url(#gb)"
+      stroke="url(#gg)" stroke-width="1.8"/>
+    <path d="M78 152h10M94 146l6 6-6 6" stroke="url(#gg)" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="118" cy="152" r="5" fill="url(#gg)"/></g></svg>`;
+
 const BOOT_KEY = "gs_boot";
 function bootAllowed(){
   try{
@@ -778,7 +934,7 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
 const ic = (n, c) => `<svg class="ico ${c || ""}"><use href="#i-${n}"/></svg>`;
 function haptic(k){ try{ TG && TG.HapticFeedback && TG.HapticFeedback.impactOccurred(k||"light"); }catch(e){} }
 
-/* Склонения: «3 коллекций» — это ошибка, которую видно сразу. */
+/* Склонения: «3 коллекций» - это ошибка, которую видно сразу. */
 function plural(n, one, few, many){
   const a = Math.abs(n) % 100, b = a % 10;
   if(a > 10 && a < 20) return many;
@@ -794,13 +950,13 @@ let S = null, VIEW = "home", CATALOG = {}, COLLS = null;
 /* ---------- картинки ----------
    Настоящие изображения берутся у Telegram через бота: в ответе на подарок приходят
    и документ модели, и цвета фона. Бот отдаёт их по ссылке, а приложение показывает.
-   Собирать картинки моделей вручную не нужно и невозможно — их тысячи, и с каждой
+   Собирать картинки моделей вручную не нужно и невозможно - их тысячи, и с каждой
    новой коллекцией список растёт.
    Пока ссылки нет (модель ещё не встречалась боту), рисуем картинку из названия:
    цвет и форма у одного названия всегда одни и те же, поэтому в списке элементы
    различаются с первого взгляда, а не сливаются в одинаковые квадраты. */
 function iconImg(url, alt){
-  // Адрес относительный: бот не знает, где лежит сайт. Дополняем адресом данных —
+  // Адрес относительный: бот не знает, где лежит сайт. Дополняем адресом данных -
   // иначе браузер пошёл бы за картинкой на хостинг страницы и получил 404.
   const full = String(url).startsWith("/") ? API + url : url;
   return `<img src="${esc(full)}" alt="${esc(alt || "")}" loading="lazy"
@@ -837,7 +993,7 @@ function artFor(name, kind){
       fill="#0b0a08" opacity=".72" font-family="Arial,sans-serif">${esc(letter)}</text>
   </svg>`;
 }
-/* Цвет фона: настоящие цвета приходят вместе с фоном, здесь — известные названия. */
+/* Цвет фона: настоящие цвета приходят вместе с фоном, здесь - известные названия. */
 window.__art = (name) => artFor(name, "m");
 const BD_COLORS = {
   "black":"#1c1c1e","onyx black":"#141416","electric purple":"#b06ae0","lavender":"#a78bda",
@@ -846,7 +1002,7 @@ const BD_COLORS = {
 };
 function bdColor(name, item){
   // Цвет из ответа Telegram точнее любого списка: у фонов он приходит вместе с
-  // подарком. Список названий — только на случай, когда цвета ещё нет.
+  // подарком. Список названий - только на случай, когда цвета ещё нет.
   if(item && item.color) return item.color;
   const k = String(name || "").toLowerCase();
   if(BD_COLORS[k]) return BD_COLORS[k];
@@ -881,7 +1037,7 @@ function stopLotties(){
 }
 function startLotties(root){
   if(!animOn()) return;
-  if(typeof lottie === "undefined") return;      // скрипт не загрузился — и ладно
+  if(typeof lottie === "undefined") return;      // скрипт не загрузился - и ладно
   (root || document).querySelectorAll("[data-lot]").forEach((el) => {
     if(el.dataset.lotOn) return;
     el.dataset.lotOn = "1";
@@ -909,12 +1065,12 @@ function animOn(){
   return !S || !S.settings || S.settings.anim !== false;
 }
 /* Иконка маркета. Сначала ищем ОФИЦИАЛЬНЫЙ логотип: файл markets/<ключ>.svg или
-   .png рядом с index.html. Рисовать чужие логотипы по памяти нельзя — выйдет
+   .png рядом с index.html. Рисовать чужие логотипы по памяти нельзя - выйдет
    неточная копия товарного знака: и юридически спорно, и выглядит как подделка.
-   Файла нет — показываем свой значок в золотом стиле, он тоже узнаваем. */
+   Файла нет - показываем свой значок в золотом стиле, он тоже узнаваем. */
 const MARKET_TRY = ["svg", "png"];
 /* Ключ площадки и имя значка совпадают не всегда: Fragment приходит из API под
-   ключом «telegram» — это его площадка. Сопоставление держим явно, иначе значок
+   ключом «telegram» - это его площадка. Сопоставление держим явно, иначе значок
    молча не находится и на месте иконки остаётся пустота. */
 const MARKET_ART = { telegram: "fragment", tg: "fragment" };
 function marketIcon(key, cls){
@@ -925,7 +1081,7 @@ function marketIcon(key, cls){
   return `<span class="mkico ${cls || ""}" data-mk="${esc(safe)}">${own}</span>`;
 }
 /* Подмену делаем после отрисовки: пробуем форматы по очереди и молча остаёмся со
-   своим значком, если файлов нет. В консоль не сыплем — отсутствие файла тут
+   своим значком, если файлов нет. В консоль не сыплем - отсутствие файла тут
    норма, а не поломка. */
 function loadMarketIcons(root){
   (root || document).querySelectorAll("[data-mk]:not([data-mk-done])").forEach((el) => {
@@ -950,7 +1106,7 @@ function picOf(name, icon, kind){
       <span class="lot-ph">${artFor(name, kind)}</span></span>`;
   }
   if(icon && !/[?&]f=tgs\b/i.test(icon)) return iconImg(icon, name);
-  // Анимация выключена (или показывать нечем) — рисуем значок из названия.
+  // Анимация выключена (или показывать нечем) - рисуем значок из названия.
   return artFor(name, kind);
 }
 
@@ -1089,7 +1245,7 @@ function renderFlip(){
       <div class="row"><span class="k">Цена слота</span>
         <span class="v num">${fl.slot_stars} звёзд</span></div>
       <button class="btn gold" style="margin-top:12px" id="buy">${ic("star")}Купить слот</button>
-      <div class="hint">Один слот — одна коллекция, навсегда. Оплата звёздами Telegram.</div>
+      <div class="hint">Один слот - одна коллекция, навсегда. Оплата звёздами Telegram.</div>
     </div>`;
   $("buy").onclick = buySlot;
   const list = fl.items.map((f) => `
@@ -1112,7 +1268,7 @@ function renderFlip(){
       </div>
     </button>`).join("");
   $("flip-list").innerHTML = !fl.has_access
-    ? `<div class="empty">Нужен слот — купите его кнопкой выше.</div>`
+    ? `<div class="empty">Нужен слот - купите его кнопкой выше.</div>`
     : (list || `<div class="empty">Слоты есть, отслеживаний пока нет.</div>`);
 
   /* Настройки модуля живут внутри модуля: в общих настройках им не место. */
@@ -1138,7 +1294,7 @@ function renderFlip(){
 }
 
 /* Покупка слота прямо в приложении: счёт открывается средствами Telegram, и после
-   оплаты состояние перечитывается — иначе слот «появится» только после перезахода. */
+   оплаты состояние перечитывается - иначе слот «появится» только после перезахода. */
 async function buySlot(){
   haptic("medium");
   try{
@@ -1148,8 +1304,19 @@ async function buySlot(){
       if(status === "paid"){
         confetti();
         toast("Слот успешно добавлен", "star");
-        await call("state", {});
-        render();
+        /* Состояние перечитываем ЯВНО: ответ действия «state» - это само
+           состояние, без вложенного поля, и общий разбор его не подхватывал.
+           Из-за этого слот появлялся только после перезагрузки страницы.
+           Пробуем несколько раз: Telegram сообщает об оплате чуть раньше, чем
+           бот успевает её обработать и начислить слот. */
+        const before = S.flip.slots_total;
+        for(let i = 0; i < 6; i++){
+          const d = await call("state", {});
+          S = d.uid ? d : (d.state || S);
+          render();
+          if(S.flip.slots_total !== before) break;
+          await new Promise((ok) => setTimeout(ok, 700));
+        }
       } else if(status === "failed"){
         toast("Оплата не прошла", "card");
       }
@@ -1214,7 +1381,7 @@ function renderSettings(){
     <div class="card">
       <div class="sw"><div class="t"><b>Анимации моделей</b>
         <span>двигающиеся картинки подарков. Выключите, если телефон греется
-        или связь слабая — вместо анимаций будут значки</span></div>
+        или связь слабая - вместо анимаций будут значки</span></div>
         <button class="tgl ${st.anim === false ? "" : "on"}" id="s-anim"></button></div>
     </div>
     <div class="sec">Язык</div>
@@ -1226,7 +1393,7 @@ function renderSettings(){
     const on = !$("s-anim").classList.contains("on");
     $("s-anim").classList.toggle("on");
     // Уже запущенные анимации останавливаем сразу: ждать перезахода ради
-    // настройки, которую только что выключили, — странно.
+    // настройки, которую только что выключили, - странно.
     if(!on) stopLotties();
     save("settings", { anim: on }, on ? "Анимации включены" : "Анимации выключены");
   };
@@ -1267,7 +1434,7 @@ function renderAdmin(){
     <div class="card">
       <div class="sw"><div class="t"><b>Скрыть управление кнопками</b>
         <span>бот работает только через приложение: команды скрыты, кнопки в чате
-        неактивны, стартовое сообщение — с кнопкой Open</span></div>
+        неактивны, стартовое сообщение - с кнопкой Open</span></div>
         <button class="tgl ${a.app_only ? "on" : ""}" id="a-apponly"></button></div>
       <div class="sw"><div class="t"><b>Премиум-эмодзи в приветствии</b>
         <span>доступно только владельцу</span></div>
@@ -1301,7 +1468,7 @@ function renderAdmin(){
   });
 }
 
-/* Экраны админки. Все действия проверяются ещё раз на сервере — экран можно и
+/* Экраны админки. Все действия проверяются ещё раз на сервере - экран можно и
    не открывать, а запрос отправить напрямую. */
 function adminBroadcast(){
   openSheet(`<h2>${ic("mega")}Рассылка</h2>
@@ -1334,7 +1501,7 @@ function adminBroadcast(){
         toast(`Отправляю ${r.targets} чел.`, "mega");
       }catch(e){ $("err").textContent = e.message; }
     };
-    // Отправку не отменить, поэтому спрашиваем подтверждение — как и в чате.
+    // Отправку не отменить, поэтому спрашиваем подтверждение - как и в чате.
     if(TG && TG.showConfirm) TG.showConfirm("Отправить сообщение? Отменить нельзя.", go);
     else go(true);
   };
@@ -1355,7 +1522,7 @@ function adminPromo(){
     <label>Сколько дней</label>
     <input type="number" id="pdays" class="num" min="1" max="60" value="${a.promo_days || 7}">
     <div class="hint">Нужно хотя бы одно: скидка или бесплатные слоты. Акция без
-      выгоды — это объявление, за которым ничего нет.</div>
+      выгоды - это объявление, за которым ничего нет.</div>
     <div class="err" id="err"></div>
     <div class="two" style="margin-top:14px">
       <button class="btn ghost" id="cancel">Отмена</button>
@@ -1379,7 +1546,7 @@ function adminPromo(){
 function adminBans(){
   const list = ((S.admin || {}).bans) || [];
   openSheet(`<h2>${ic("ban")}Чёрный список</h2>
-    <p class="sub">Закрытым доступ к боту закрыт, но обращение в поддержку — нет:
+    <p class="sub">Закрытым доступ к боту закрыт, но обращение в поддержку - нет:
       иначе забаненный по ошибке не может об этом сообщить.</p>
     <label>Кого закрыть</label>
     <input type="text" id="bwho" placeholder="id или @имя">
@@ -1455,7 +1622,7 @@ function adminPrice(){
 function adminNotice(){
   const a = S.admin || {};
   openSheet(`<h2>${ic("mega")}Объявление</h2>
-    <p class="sub">Видно всем — и в приложении, и в чате. Пустое поле снимает его.</p>
+    <p class="sub">Видно всем - и в приложении, и в чате. Пустое поле снимает его.</p>
     <label>Текст</label>
     <input type="text" id="nt" placeholder="Плановые работы в 20:00" value="${esc(a.notice || "")}">
     <div class="two" style="margin-top:14px">
@@ -1471,7 +1638,7 @@ function adminNotice(){
 
 const VERB_NAMES = { full: "полная", short: "короткая", off: "без пояснений" };
 
-/* Обращения в поддержку: список и ответ. Ответ уходит человеку в чат — там он его
+/* Обращения в поддержку: список и ответ. Ответ уходит человеку в чат - там он его
    и ждёт, приложение он мог давно закрыть. */
 async function adminTickets(){
   openSheet(`<h2>${ic("life")}Обращения</h2><div class="skel"></div><div class="skel"></div>`);
@@ -1553,16 +1720,16 @@ function adminNtf(){
 function bootLabel(list){
   if(!list || !list.length) return "не выбрана";
   if(list.length === 1) return BOOT_NAMES[list[0]] || "заставка " + list[0];
-  return `${list.length} шт. — показываются по очереди случайно`;
+  return `${list.length} шт. - показываются по очереди случайно`;
 }
 
 /* Выбор заставки. Можно отметить одну или несколько: при нескольких приложение
-   выбирает случайную при каждом заходе. Ни одной выбрать нельзя — заставка
+   выбирает случайную при каждом заходе. Ни одной выбрать нельзя - заставка
    показывается всегда, пока грузятся данные. */
 function adminBoot(){
   const picked = new Set(((S.admin || {}).boot) || [1]);
   const draw = () => {
-    $("blist").innerHTML = [1,2,3,4,5].map((n) => `
+    $("blist").innerHTML = [1,2,3,4,5,6,7,8,9,10].map((n) => `
       <button class="boot-opt ${picked.has(n) ? "on" : ""}" data-b="${n}">
         ${BOOTS[n]}<span>${esc(BOOT_NAMES[n])}</span></button>`).join("");
     $("blist").querySelectorAll("[data-b]").forEach((b) => b.onclick = () => {
@@ -1593,12 +1760,12 @@ function adminBoot(){
 
 /* Коллекции в меню выбора. Улучшения выходят не у всех коллекций сразу, и пока их
    нет, отслеживать нечего: такая коллекция в списке только сбивает с толку. Владелец
-   убирает её из меню, а когда улучшения выйдут — возвращает. Уже добавленные людьми
+   убирает её из меню, а когда улучшения выйдут - возвращает. Уже добавленные людьми
    коллекции при этом продолжают работать: скрытие касается только выбора. */
 async function adminCollections(){
   openSheet(`<h2>${ic("gift")}Коллекции в меню</h2>
     <p class="sub">Выключенные не показываются при добавлении. Улучшения по ним ещё
-      не вышли — отслеживать нечего.</p>
+      не вышли - отслеживать нечего.</p>
     ${searchField("as")}
     <div id="alist" style="margin-top:11px"><div class="skel" style="height:46px"></div></div>
     <button class="btn ghost" style="margin-top:12px" id="aclose">Закрыть</button>`);
@@ -1615,7 +1782,7 @@ async function adminCollections(){
         <div class="pic">${picOf(name, x.icon, "c")}</div>
         <div class="body" style="padding-top:2px">
           <div class="name">${esc(name)}</div>
-          <div class="sub" style="margin:0">${off ? "скрыта — улучшений ещё нет" : "в меню"}</div>
+          <div class="sub" style="margin:0">${off ? "скрыта - улучшений ещё нет" : "в меню"}</div>
         </div>
         <button class="tgl ${off ? "" : "on"}" data-h="${esc(name)}"></button>
       </div>`;
@@ -1678,6 +1845,53 @@ function bindSearch(id, samples, onInput){
 
 /* Выбор с картинками. Ручного ввода нет: значение должно совпадать с тем, что знает
    Telegram, а опечатка давала бы фильтр, который молчит. */
+/* Обёртка над pickGrid: сводка в строке, сетка раскрывается по нажатию. */
+function drawerPick(id, title, items, selected, kind, samples){
+  const pick = pickGrid(id, items, selected, kind);
+  const summary = () => {
+    const v = pick.value();
+    if(!v.length) return kind === "bd" ? "любой фон" : "любая модель";
+    return v.slice(0, 3).join(", ") + (v.length > 3 ? ` и ещё ${v.length - 3}` : "");
+  };
+  return {
+    html: `<div class="drawer" id="${id}-dr">
+      <button class="drawer-head" id="${id}-head">
+        <span class="t"><b>${esc(title)}</b><span id="${id}-sum">${esc(summary())}</span></span>
+        <span class="count" id="${id}-cnt" style="${selected.length ? "" : "display:none"}">${
+          selected.length}</span>
+        <svg class="ico arr"><use href="#i-chev"/></svg>
+      </button>
+      <div class="drawer-body"><div class="in">
+        ${searchField(id + "-s")}${pick.html}
+      </div></div>
+    </div>`,
+    bind(){
+      pick.draw("");
+      const stop = bindSearch(id + "-s", samples || [], pick.draw);
+      const dr = $(id + "-dr");
+      $(id + "-head").onclick = () => {
+        dr.classList.toggle("on");
+        haptic();
+        // Сводку обновляем при закрытии: пока блок открыт, выбор виден и так.
+        if(!dr.classList.contains("on")) refresh();
+      };
+      const refresh = () => {
+        $(id + "-sum").textContent = summary();
+        const n = pick.value().length;
+        $(id + "-cnt").textContent = n;
+        $(id + "-cnt").style.display = n ? "" : "none";
+      };
+      // Сетка перерисовывается при поиске, поэтому слушаем нажатия на самом блоке,
+      // а не на кнопках: иначе после первого же поиска счётчик замирал бы.
+      dr.addEventListener("click", (e) => {
+        if(e.target.closest("[data-v]")) setTimeout(refresh, 0);
+      });
+      return stop;
+    },
+    value: pick.value,
+  };
+}
+
 function pickGrid(id, items, selected, kind){
   const set = new Set(selected || []);
   const draw = (filter) => {
@@ -1741,7 +1955,7 @@ function bindMonoRow(){
 }
 
 /* ---------- красивый номер ----------
-   Тумблер сверху: выключен — настроек не видно вовсе. Цифр можно выбрать несколько.
+   Тумблер сверху: выключен - настроек не видно вовсе. Цифр можно выбрать несколько.
    Под настройками показывается пример номера, который подойдёт под фильтр. */
 function numberBlock(value){
   const isPat = String(value || "").startsWith("p:");
@@ -1757,7 +1971,7 @@ function numberBlock(value){
         <button data-nk="pattern" class="${isPat ? "on" : ""}">Шаблон</button>
       </div>
       <div id="nrep" style="display:${isPat ? "none" : "block"}">
-        <label>Цифры — можно выбрать несколько</label>
+        <label>Цифры - можно выбрать несколько</label>
         <div class="digits" id="ndig">${["0","1","2","3","4","5","6","7","8","9"].map((d) =>
           `<button data-d="${d}" class="${digits.includes(d) ? "on" : ""}">${d}</button>`).join("")}</div>
         <label>Сколько раз повторяется</label>
@@ -1770,12 +1984,12 @@ function numberBlock(value){
         <label>Свой шаблон</label>
         <input type="text" id="npattern" placeholder="AAA, ABAB"
           value="${isPat ? esc(String(value).slice(2)) : ""}">
-        <div class="hint">Разные буквы — разные цифры. Длина шаблона равна длине номера.</div>
+        <div class="hint">Разные буквы - разные цифры. Длина шаблона равна длине номера.</div>
       </div>
       <div class="numex"><div class="cap">Пример</div>
         <div class="pair">
-          <span class="one"><b id="nex-y">—</b>${ic("check", "mk")}</span>
-          <span class="one no"><b id="nex-n">—</b>${ic("cross", "mk")}</span>
+          <span class="one"><b id="nex-y">-</b>${ic("check", "mk")}</span>
+          <span class="one no"><b id="nex-n">-</b>${ic("cross", "mk")}</span>
         </div></div>
     </div>`;
 }
@@ -1787,11 +2001,11 @@ function bindNumber(){
   let cnt = Number(document.querySelector("[data-cnt].on")?.dataset.cnt || 3);
 
   /* Показываем ДВА примера: подходящий и похожий, но не подходящий. Так правило
-     понятно без описания — видно, чем 7777 отличается от 7717. */
+     понятно без описания - видно, чем 7777 отличается от 7717. */
   function examples(){
     if(kind === "pattern"){
       const pat = ($("npattern").value || "").trim().toUpperCase();
-      if(!pat) return ["—", "—"];
+      if(!pat) return ["-", "-"];
       const map = {}; let d = 2;
       const yes = pat.split("").map((ch) => (map[ch] = map[ch] || String(d++ % 10))).join("");
       // ломаем последний символ: получается номер той же длины, но мимо шаблона
@@ -1801,13 +2015,13 @@ function bindNumber(){
     const d = digits.size ? [...digits][0] : "7";
     const other = d === "1" ? "2" : "1";
     const yes = d.repeat(cnt);
-    // тот же набор цифр, но одна чужая в середине — как раз случай «не подряд»
+    // тот же набор цифр, но одна чужая в середине - как раз случай «не подряд»
     const no = d.repeat(Math.max(1, cnt - 2)) + other + d;
     return [yes, no];
   }
   const upd = () => {
     if(!$("nex-y")) return;
-    const [yes, no] = on ? examples() : ["—", "—"];
+    const [yes, no] = on ? examples() : ["-", "-"];
     $("nex-y").textContent = yes; $("nex-n").textContent = no;
   };
 
@@ -1850,7 +2064,7 @@ async function loadCatalog(slug){
   return CATALOG[slug];
 }
 
-/* Выбор коллекции — только из меню: название должно совпадать с тем, что знает
+/* Выбор коллекции - только из меню: название должно совпадать с тем, что знает
    Telegram, а вписанное руками с опечаткой дало бы фильтр, который молчит. */
 async function pickCollection(done, title){
   openSheet(`<h2>${ic("gift")}${title || "Коллекция"}</h2>
@@ -1864,7 +2078,7 @@ async function pickCollection(done, title){
   let chosen = "";
   const draw = (f) => {
     const box = $("clist");
-    if(COLLS === null){ box.innerHTML = `<div class="hint">Меню коллекций недоступно — попробуйте позже.</div>`; return; }
+    if(COLLS === null){ box.innerHTML = `<div class="hint">Меню коллекций недоступно - попробуйте позже.</div>`; return; }
     const q = (f || "").toLowerCase();
     const list = COLLS.filter((x) => !q || String(x.name || x).toLowerCase().includes(q))
       .slice(0, 60);
@@ -1900,12 +2114,13 @@ async function editColl(cid){
   const bds = (cat.backdrops || []).map((b) => ({ name: b }));
   c.backdrops.forEach((b) => { if(!bds.find((x) => x.name === b)) bds.push({ name: b }); });
 
-  const mp = pickGrid("mp", models, c.models, "model");
-  const bp = pickGrid("bp", bds, c.backdrops, "bd");
+  const mp = drawerPick("mp", "Модели", models, c.models, "model",
+                        ["Great Dragon", "Ayanami", "Grumpy"]);
+  const bp = drawerPick("bp", "Фоны", bds, c.backdrops, "bd",
+                        ["Onyx Black", "Satin Gold", "Lavender"]);
   openSheet(`<h2><span class="pic">${picOf(c.slug, c.icon, "c")}</span>${esc(c.title || c.slug)}</h2>
     <p class="sub">${statusOf(c)}</p>
-    <label>Модели</label>${searchField("ms")}${mp.html}
-    <label>Фоны</label>${searchField("bs")}${bp.html}
+    <label>Фильтры подарка</label>${mp.html}${bp.html}
     ${monoRow(c.mono_min)}
     ${numberBlock(c.number)}
     <label>Ждать конкретные номера</label>
@@ -1920,9 +2135,7 @@ async function editColl(cid){
       <button class="btn ghost" id="cancel">Отмена</button>
       <button class="btn gold" id="ok">${ic("check")}Сохранить</button></div>
     <button class="btn danger" style="margin-top:9px" id="del">${ic("trash")}Удалить коллекцию</button>`);
-  mp.draw(""); bp.draw("");
-  const s1 = bindSearch("ms", ["Great Dragon", "Ayanami", "Grumpy"], mp.draw);
-  const s2 = bindSearch("bs", ["Onyx Black", "Satin Gold", "Lavender"], bp.draw);
+  const s1 = mp.bind(), s2 = bp.bind();
   const numOf = bindNumber();
   const monoOf = bindMonoRow();
   $("c-en").onclick = () => { $("c-en").classList.toggle("on"); haptic(); };
@@ -1960,28 +2173,29 @@ async function editFlip(fid){
   const markets = (S.markets || []).map((x) => ({ name: x.label, key: x.key,
                                                  market: x.key }));
 
-  const mp = pickGrid("mp", models, f.models, "model");
-  const bp = pickGrid("bp", bds, f.backdrops, "bd");
+  const mp = drawerPick("mp", "Модели", models, f.models, "model",
+                        ["Great Dragon", "Ayanami", "Grumpy"]);
+  const bp = drawerPick("bp", "Фоны", bds, f.backdrops, "bd",
+                        ["Onyx Black", "Satin Gold", "Lavender"]);
   const kp = pickGrid("kp", markets, markets.filter((m) => f.markets.includes(m.key))
     .map((m) => m.name), "model");
   openSheet(`<h2><span class="pic">${picOf(f.slug, f.icon, "c")}</span>${esc(f.slug)}</h2>
     <p class="sub">${f.paused ? `<span class="st wait">не хватает слотов</span>` : statusOf(f)}</p>
-    <label>Модели</label>${searchField("ms")}${mp.html}
-    <label>Фоны</label>${searchField("bs")}${bp.html}
+    <label>Фильтры листинга</label>${mp.html}${bp.html}
     <label>Маркеты</label>${kp.html}
     <div class="hint">Пусто = любой маркет. Отмечайте площадки, где готовы покупать.</div>
     <label>Что присылать</label>
     <div class="seg">
       <button data-mode="deals" class="${f.mode !== "all" ? "on" : ""}">Только выгодные</button>
       <button data-mode="all" class="${f.mode === "all" ? "on" : ""}">Все листинги</button></div>
-    <div class="mode-note"><b>Только выгодные</b> — листинги со скидкой.<br>
-      <b>Все листинги</b> — все листинги, эффективнее для углублённой работы,
+    <div class="mode-note"><b>Только выгодные</b> - листинги со скидкой.<br>
+      <b>Все листинги</b> - все листинги, эффективнее для углублённой работы,
       нужно для отправления офферов.</div>
     <label>Максимальная цена, TON</label>
     <input type="number" id="mx" class="num" step="0.1" min="0" value="${f.max_price ?? ""}">
     <label>Минимальная скидка от последних продаж, %</label>
     <input type="number" id="dc" class="num" min="0" max="99" value="${f.min_discount || ""}">
-    <div class="hint">В режиме «только выгодные» нужен хотя бы один порог — цена или скидка.</div>
+    <div class="hint">В режиме «только выгодные» нужен хотя бы один порог - цена или скидка.</div>
     ${monoRow(f.mono_min)}
     ${numberBlock(f.number)}
     <div class="sw" style="margin-top:16px"><div class="t"><b>Отслеживание</b>
@@ -1992,9 +2206,8 @@ async function editFlip(fid){
       <button class="btn ghost" id="cancel">Отмена</button>
       <button class="btn gold" id="ok">${ic("check")}Сохранить</button></div>
     <button class="btn danger" style="margin-top:9px" id="del">${ic("trash")}Освободить слот</button>`);
-  mp.draw(""); bp.draw(""); kp.draw("");
-  const s1 = bindSearch("ms", ["Great Dragon", "Ayanami", "Grumpy"], mp.draw);
-  const s2 = bindSearch("bs", ["Onyx Black", "Satin Gold", "Lavender"], bp.draw);
+  kp.draw("");
+  const s1 = mp.bind(), s2 = bp.bind();
   const numOf = bindNumber();
   const monoOf = bindMonoRow();
   let mode = f.mode === "all" ? "all" : "deals";
@@ -2062,7 +2275,7 @@ function openSupport(texts){
   const open = (texts && texts.open_tickets) || 0;
   openSheet(`<h2>${ic("life")}Поддержка</h2>
     <div class="card" style="white-space:pre-line">${stripTags((texts && texts.support)
-      || "Опишите вопрос одним сообщением — ответит владелец бота.")}</div>
+      || "Опишите вопрос одним сообщением - ответит владелец бота.")}</div>
     ${open ? `<div class="hint">У вас ${open} открытых обращений. Ответ придёт в чат.</div>` : ""}
     <label>Ваш вопрос</label>
     <input type="text" id="sup" placeholder="Что случилось?">
@@ -2075,13 +2288,13 @@ function openSupport(texts){
     try{
       const r = await call("support_send", { text: $("sup").value });
       closeSheet();
-      toast(`Обращение №${r.id} отправлено — ответ придёт в чат`, "life");
+      toast(`Обращение №${r.id} отправлено - ответ придёт в чат`, "life");
     }catch(e){ $("err").textContent = e.message; }
   };
 }
 
 /* Тексты приходят с разметкой Telegram (<b>, <blockquote>). Показываем без тегов:
-   вставлять чужую разметку в страницу как HTML — прямой путь к неприятностям. */
+   вставлять чужую разметку в страницу как HTML - прямой путь к неприятностям. */
 function stripTags(html){
   const d = document.createElement("div");
   d.innerHTML = String(html || "").replace(/<br\s*\/?>/gi, "\n");
@@ -2189,7 +2402,7 @@ async function boot(){
         Не соединился с ботом.<br><br><span class="gold">${esc(e.message)}</span><br><br>
         Адрес данных: <span class="num">${esc(API || "не задан")}</span><br>
         Проверьте, что бот запущен: откройте
-        <span class="num">${esc(API)}/api/ping</span> — должно ответить «ok».</div>`;
+        <span class="num">${esc(API)}/api/ping</span> - должно ответить «ok».</div>`;
     }, 900);
   }
 }
